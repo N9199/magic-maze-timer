@@ -1,4 +1,6 @@
-import { DURATION, displaySeconds, formatSeconds, formatFlip } from "./timer.mjs";
+import { DURATION } from "./timer.mjs";
+import { displaySeconds, formatSeconds, formatFlip } from "./timer-display.mjs";
+import { createCSSVisual } from "./visual-css.mjs";
 
 // The same physically meaningful fill curve for both implementations.
 // For a triangular chamber, sand height is proportional to sqrt(volume).
@@ -16,6 +18,11 @@ export function supportsCSSClock() {
 }
 
 export function createVisual(root, mode) {
+  if (mode === "css") {
+    // Use the exact same renderer as the deployed timer.
+    const css = createCSSVisual(root);
+    return {...css, digits: (_left, active, fallback) => css.digits(active, fallback), mode};
+  }
   const upper = root.querySelector(".upper .sand"), lower = root.querySelector(".lower .sand");
   const time = root.querySelector(".digits"), preview = root.querySelector(".preview");
   let animations = [];
@@ -28,43 +35,26 @@ export function createVisual(root, mode) {
 
   function sync(left, running) {
     stop();
-    if (mode === "css") {
-      root.style.setProperty("--maze-ms", String(left));
-      if (running && left > 0) {
-        animations.push(root.animate([
-          {"--maze-ms": String(left)},
-          {"--maze-ms": "0"}
-        ], {duration: left, fill: "forwards", easing: "linear"}));
-      }
-    } else {
-      const top = Math.sqrt(left / DURATION);
-      upper.style.transform = "scaleY(" + top + ")";
-      lower.style.transform = "scaleY(" + (1 - top) + ")";
-      if (running && left > 0) {
-        const timing = {
-          duration: left, fill: "forwards",
-          easing: CSS.supports("animation-timing-function", drainEasing) ? drainEasing : "linear"
-        };
-        animations.push(
-          upper.animate([{transform: upper.style.transform}, {transform: "scaleY(0)"}], timing),
-          lower.animate([{transform: lower.style.transform}, {transform: "scaleY(1)"}], timing)
-        );
-      }
+    const top = Math.sqrt(left / DURATION);
+    upper.style.transform = "scaleY(" + top + ")";
+    lower.style.transform = "scaleY(" + (1 - top) + ")";
+    if (running && left > 0) {
+      const timing = {
+        duration: left, fill: "forwards",
+        easing: CSS.supports("animation-timing-function", drainEasing) ? drainEasing : "linear"
+      };
+      animations.push(
+        upper.animate([{transform: upper.style.transform}, {transform: "scaleY(0)"}], timing),
+        lower.animate([{transform: lower.style.transform}, {transform: "scaleY(1)"}], timing)
+      );
     }
   }
 
   function digits(left, active, fallback = "") {
-    if (mode === "css") {
-      root.dataset.active = String(active);
-      if (time.textContent) time.textContent = "";
-      const next = active ? "Flip → " : fallback;
-      if (preview.textContent !== next) preview.textContent = next;
-    } else {
-      const number = formatSeconds(displaySeconds(left));
-      const info = active ? "Flip → " + formatFlip(left) : fallback;
-      if (time.textContent !== number) time.textContent = number;
-      if (preview.textContent !== info) preview.textContent = info;
-    }
+    const number = formatSeconds(displaySeconds(left));
+    const info = active ? "Flip → " + formatFlip(left) : fallback;
+    if (time.textContent !== number) time.textContent = number;
+    if (preview.textContent !== info) preview.textContent = info;
   }
   return {sync, digits, stop, mode};
 }

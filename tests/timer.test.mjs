@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DURATION, initial, advance, reduce, remaining, displaySeconds, format, formatFlip, restore, nextDisplayDelay } from "../site/timer.mjs";
+import { DURATION, initial, advance, reduce, remaining, restore } from "../site/timer.mjs";
+import { displaySeconds, format, formatFlip, nextDisplayDelay } from "../site/timer-display.mjs";
 
 test("starts with three minutes, counts wall-clock elapsed time", () => {
   const started = reduce(initial(), "start", 1000);

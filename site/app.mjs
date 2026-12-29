@@ -1,7 +1,7 @@
-import { initial, remaining, advance, reduce, displaySeconds, restore, nextDisplayDelay } from "./timer.mjs";
+import { initial, remaining, advance, reduce, restore } from "./timer.mjs";
 import { createAlarm } from "./alarm.mjs";
 
-import { createVisual, supportsCSSClock } from "./visual.mjs";
+import { createCSSVisual } from "./visual-css.mjs";
 
 const $ = id => document.getElementById(id);
 const app = $("app"), time = $("time"), status = $("status"), preview = $("preview"), resumeHint = $("resume-hint");
@@ -9,10 +9,8 @@ const themeColor = document.querySelector('meta[name="theme-color"]');
 const hourglass = $("hourglass"), pause = $("pause"), reset = $("reset"), sound = $("sound"), testSound = $("test-sound");
 const settings = $("settings"), dialog = $("settings-dialog"), closeSettings = $("close-settings"), soundFeedback = $("sound-feedback");
 const display = document.querySelector(".display");
-const requested = new URLSearchParams(location.search).get("renderer");
-const preferred = requested === "css" || requested === "hybrid" ? requested : document.documentElement.dataset.renderer;
-const visual = createVisual(display, preferred === "css" && supportsCSSClock() ? "css" : "hybrid");
-if (visual.mode === "css") time.setAttribute("aria-label", "Time remaining");
+const visual = createCSSVisual(display);
+time.setAttribute("aria-label", "Time remaining");
 const wakeStatus = $("wake-status");
 const storageKey = "magic-maze-timer-v1";
 let state = initial(), soundEnabled = true;
@@ -86,13 +84,6 @@ function reconcile(now = Date.now()) {
     state = next; save(); alarm(); void keepAwake();
   }
 }
-function drawDigits(left) {
-  if (visual.mode === "hybrid") {
-    const seconds = displaySeconds(left);
-    setAttr(time, "aria-label", Math.floor(seconds / 60) + " minutes " + (seconds % 60) + " seconds remaining");
-  }
-  visual.digits(left, inGame(), alarmBlocked && soundEnabled ? "Alarm blocked · test in settings" : "");
-}
 function render(now = Date.now()) {
   const left = remaining(state, now), phase = state.phase;
   const isPaused = phase === "paused" || phase === "flipped";
@@ -103,7 +94,7 @@ function render(now = Date.now()) {
   setText(status, ({ready:"Tap anywhere to start",running:"Tap anywhere to flip & pause",paused:"PAUSED",flipped:"PAUSED",expired:"Time’s up · tap to reset"})[phase]);
   resumeHint.hidden = !isPaused;
   preview.hidden = !inGame() && !(phase === "expired" && alarmBlocked && soundEnabled);
-  drawDigits(left);
+  visual.digits(inGame(), alarmBlocked && soundEnabled ? "Alarm blocked · test in settings" : "");
   const label = ({ready:"Start game",running:"Flip & pause",flipped:"Resume",paused:"Resume",expired:"New game"})[phase];
   setAttr(hourglass, "aria-label", "Timer: " + label);
   pause.disabled = !inGame();
@@ -114,21 +105,16 @@ function render(now = Date.now()) {
   setAttr(sound, "aria-label", sound.textContent);
 }
 // Only state changes/resynchronization restart the native sand animation.
-// Hybrid schedules digit changes; CSS needs only the urgency and expiry events.
+// The CSS clock needs only the urgency and expiry events.
 function scheduleDisplay() {
   clearTimeout(displayTimer);
   if (state.phase !== "running" || document.hidden) return;
   const left = remaining(state, Date.now());
-  if (!left) return;
-  const urgency = left > 30000 ? left - 30000 : Infinity;
-  const delay = Math.min(urgency, visual.mode === "hybrid" ? nextDisplayDelay(left) : Infinity);
-  if (delay < left) displayTimer = setTimeout(() => {
-    const now = Date.now();
-    if (!remaining(state, now)) { synchronize(); return; }
-    app.dataset.urgent = String(remaining(state, now) <= 30000);
-    if (visual.mode === "hybrid") drawDigits(remaining(state, now));
+  if (left > 30000) displayTimer = setTimeout(() => {
+    if (!remaining(state, Date.now())) { synchronize(); return; }
+    app.dataset.urgent = String(remaining(state, Date.now()) <= 30000);
     scheduleDisplay();
-  }, delay);
+  }, left - 30000);
 }
 function synchronize() {
   clearTimeout(expiryTimer); clearTimeout(displayTimer);

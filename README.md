@@ -36,15 +36,16 @@ This is an independent companion, not an official app.
 
 ## Renderer and benchmark
 
-The default CSS clock animates a registered custom property and derives
+The production CSS-only clock animates a registered custom property and derives
 sand height and both complementary numbers from CSS math and counters. It
 requires no periodic JavaScript digit updates; JavaScript is still needed for
 precise flips, alarms, persistence, wake lock and state reconciliation.
-The hybrid fallback uses two browser-native transform animations for the sand,
+The benchmark’s hybrid renderer uses two browser-native transform animations for the sand,
 with digit updates scheduled only at the relevant second boundary (about 1 Hz).
 
-Compare the same app with `?renderer=css` and `?renderer=hybrid`. Unsupported CSS
-math automatically falls back to hybrid. The production benchmark is at
+The live timer requires a modern browser supporting registered custom properties
+and CSS math. Both renderers are retained on the benchmark page only, with no
+hybrid code or runtime selection in the main app. The benchmark is at
 https://n9199.github.io/magic-maze-timer/benchmark.html; it does not change the
 saved game. Run the CSS correctness check and then the rendering benchmark.
 
@@ -61,8 +62,8 @@ The remote browser had severe frame throttling (~600 ms frame intervals in the
 stress tests); frame-rate data was not useful for deciding between approaches.
 The forced-readback probe is a stress test, not a measurement of device CPU,
 energy consumption or smoothness. CSS was selected as the default at the owner’s request to eliminate periodic
-JavaScript, despite the small additional measured style-readback cost. Hybrid
-is the fallback where CSS math is not supported. Test on an actual phone
+JavaScript, despite the small additional measured style-readback cost. The hybrid
+renderer remains benchmark-only. Test on an actual phone
 for device-specific results.
 
 The build inlines both CSS files and the JS modules, content-hashes media and

@@ -1,5 +1,5 @@
 import { createVisual, supportsCSSClock } from "./visual.mjs";
-import { displaySeconds } from "./timer.mjs";
+import { displaySeconds } from "./timer-display.mjs";
 const arena = document.getElementById("arena"), out = document.getElementById("out");
 const status = document.getElementById("state"), sample = document.getElementById("sample");
 const run = document.getElementById("run"), check = document.getElementById("check");

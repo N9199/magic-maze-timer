@@ -7,10 +7,8 @@ import vm from "node:vm";
 const read = path => readFileSync("site/" + path);
 const str = path => read(path).toString();
 const hash = bytes => createHash("sha256").update(bytes).digest("hex").slice(0, 12);
-const mode = process.env.RENDERER || "css";
-if (!["hybrid", "css"].includes(mode)) throw Error("Invalid renderer");
-const sources = ["index.html","style.css","visual.css","timer.mjs","alarm.mjs","visual.mjs","app.mjs","sw.js","manifest.webmanifest","alarm.mp3","icon-192.png","icon-512.png","benchmark.html","benchmark.mjs"];
-const version = hash(Buffer.concat([Buffer.from(mode), readFileSync("scripts/build.mjs"), ...sources.map(read)]));
+const sources = ["index.html","style.css","visual.css","timer.mjs","timer-display.mjs","alarm.mjs","visual-css.mjs","visual.mjs","app.mjs","sw.js","manifest.webmanifest","alarm.mp3","icon-192.png","icon-512.png","benchmark.html","benchmark.mjs"];
+const version = hash(Buffer.concat([readFileSync("scripts/build.mjs"), ...sources.map(read)]));
 rmSync("dist", {recursive:true, force:true});
 mkdirSync("dist/assets", {recursive:true});
 const write = (path, value) => writeFileSync("dist/" + path, value);
@@ -41,11 +39,13 @@ function inline(html, files, entry) {
     .replace('<script type="module" src="./'+entry+'"></script>', () => '<script type="module">'+bundle(files)+'</script>')
     .replace(/>\s+</g, "><").trim();
 }
-let app = inline(str("index.html"), ["timer.mjs","alarm.mjs","visual.mjs","app.mjs"], "app.mjs")
-  .replace('data-renderer="css"', 'data-renderer="'+mode+'" data-build="'+version+'" data-worker="'+worker+'"');
+let app = inline(str("index.html"), ["timer.mjs","alarm.mjs","visual-css.mjs","app.mjs"], "app.mjs")
+  .replace('<html lang="en">', '<html lang="en" data-build="'+version+'" data-worker="'+worker+'">');
 for (const [name,path] of Object.entries(assetPaths)) app=app.replaceAll("./"+name,path);
+if (/drainEasing|nextDisplayDelay|formatFlip|supportsCSSClock/.test(app))
+  throw Error("Benchmark-only renderer leaked into the production bundle");
 write("index.html", app);
-write("benchmark.html", inline(str("benchmark.html"), ["timer.mjs","visual.mjs","benchmark.mjs"], "benchmark.mjs"));
+write("benchmark.html", inline(str("benchmark.html"), ["timer.mjs","timer-display.mjs","visual-css.mjs","visual.mjs","benchmark.mjs"], "benchmark.mjs"));
 write(worker.slice(2), str("sw.js").replace('"__BUILD__"',JSON.stringify(version)).replace("/*__ASSETS__*/[]",JSON.stringify(assets)));
 const files = ["index.html",worker.slice(2),"manifest.webmanifest",...Object.values(assetPaths).map(x=>x.slice(2))];
 const sizes = files.map(file => {
