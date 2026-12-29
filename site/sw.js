@@ -1,5 +1,5 @@
-const CACHE = "magic-maze-timer-v4";
-const files = ["./", "./index.html", "./style.css?v=4", "./app.mjs?v=4", "./timer.mjs?v=4", "./alarm.mjs?v=4", "./alarm.mp3?v=4",
+const CACHE = "magic-maze-timer-v5";
+const files = ["./", "./index.html", "./style.css?v=5", "./app.mjs?v=5", "./timer.mjs?v=5", "./alarm.mjs?v=5", "./alarm.mp3?v=5",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(files.map(path => new Request(new URL(path, self.registration.scope), {cache: "reload"})))).then(() => self.skipWaiting()));

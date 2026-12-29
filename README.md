@@ -5,8 +5,8 @@ physical Magic Maze board game. No dependencies, network services, or analytics.
 
 **Play:** https://n9199.github.io/magic-maze-timer/
 
-Tap anywhere in the main timer area to start. Tap again to flip and pause
-it, and tap once more to resume. The settings menu contains sound, manual
+Tap anywhere on the screen except the settings button to start. Tap again to flip and pause
+it, and tap once more to resume. While paused, the screen turns blue. The settings menu contains sound, manual
 pause/resume, and new game controls.
 Like real sand, time after flipping is the full duration minus the time remaining;
 flipping early can reduce your remaining time. The displayed times always sum

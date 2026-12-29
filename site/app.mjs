@@ -1,8 +1,9 @@
-import { DURATION, initial, remaining, advance, reduce, displaySeconds, formatSeconds, formatFlip, restore } from "./timer.mjs?v=4";
-import { createAlarm } from "./alarm.mjs?v=4";
+import { DURATION, initial, remaining, advance, reduce, displaySeconds, formatSeconds, formatFlip, restore } from "./timer.mjs?v=5";
+import { createAlarm } from "./alarm.mjs?v=5";
 
 const $ = id => document.getElementById(id);
-const app = $("app"), time = $("time"), status = $("status"), preview = $("preview");
+const app = $("app"), time = $("time"), status = $("status"), preview = $("preview"), resumeHint = $("resume-hint");
+const themeColor = document.querySelector('meta[name="theme-color"]');
 const hourglass = $("hourglass"), pause = $("pause"), reset = $("reset"), sound = $("sound"), testSound = $("test-sound");
 const settings = $("settings"), dialog = $("settings-dialog"), closeSettings = $("close-settings"), soundFeedback = $("sound-feedback");
 const upper = $("upper"), lower = $("lower");
@@ -61,11 +62,15 @@ function update(now = Date.now()) {
   }
   const left = remaining(state, now), fraction = left / DURATION;
   const phase = state.phase, seconds = displaySeconds(left);
+  const isPaused = phase === "paused" || phase === "flipped";
   app.dataset.phase = phase;
+  document.documentElement.dataset.paused = String(isPaused);
+  setAttr(themeColor, "content", isPaused ? "#19384e" : "#151c24");
   app.dataset.urgent = String(left <= 30_000 && phase !== "ready");
   setText(time, formatSeconds(seconds));
   setAttr(time, "aria-label", Math.floor(seconds / 60) + " minutes " + (seconds % 60) + " seconds remaining");
-  setText(status, ({ready:"Tap to start",running:"Tap to flip & pause",paused:"Paused · tap to resume",flipped:"Flipped · tap to resume",expired:"Time’s up · tap to reset"})[phase]);
+  setText(status, ({ready:"Tap anywhere to start",running:"Tap anywhere to flip & pause",paused:"PAUSED",flipped:"PAUSED",expired:"Time’s up · tap to reset"})[phase]);
+  resumeHint.hidden = !isPaused;
   preview.hidden = !inGame() && !(phase === "expired" && alarmBlocked && soundEnabled);
   setText(preview, inGame() ? "Flip → " + formatFlip(left)
     : alarmBlocked && soundEnabled ? "Alarm blocked · test in settings" : "");
@@ -73,7 +78,7 @@ function update(now = Date.now()) {
   upper.style.height = (Math.sqrt(fraction) * 100) + "%";
   lower.style.height = ((1 - Math.sqrt(fraction)) * 100) + "%";
   const label = ({ready:"Start game",running:"Flip & pause",flipped:"Resume",paused:"Resume",expired:"New game"})[phase];
-  setAttr(hourglass, "aria-label", "Hourglass: " + label);
+  setAttr(hourglass, "aria-label", "Timer: " + label);
   pause.disabled = !inGame();
   setText(pause, phase === "running" ? "Pause" : "Resume");
   reset.disabled = phase === "ready" || phase === "expired";
@@ -124,4 +129,4 @@ window.addEventListener("pagehide", save);
 update();
 void keepAwake();
 setInterval(update, 50);
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=5").catch(() => {});
