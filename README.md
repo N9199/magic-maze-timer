@@ -5,8 +5,9 @@ physical Magic Maze board game. No dependencies, network services, or analytics.
 
 **Play:** https://n9199.github.io/magic-maze-timer/
 
-Start by tapping the hourglass or **Start game**. Tap the hourglass to flip
-and pause it, and tap again to resume. The large button does the same thing.
+Tap anywhere in the main timer area to start. Tap again to flip and pause
+it, and tap once more to resume. The settings menu contains sound, manual
+pause/resume, and new game controls.
 Like real sand, time after flipping is the full duration minus the time remaining;
 flipping early can reduce your remaining time. The displayed times always sum
 to three minutes, while the timer internally keeps millisecond precision.

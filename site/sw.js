@@ -1,4 +1,4 @@
-const CACHE = "magic-maze-timer-v2";
+const CACHE = "magic-maze-timer-v3";
 const files = ["./", "./index.html", "./style.css", "./app.mjs", "./timer.mjs", "./alarm.mjs", "./alarm.mp3",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", event => {

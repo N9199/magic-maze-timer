@@ -2,17 +2,20 @@ import { DURATION, initial, remaining, advance, reduce, displaySeconds, formatSe
 import { createAlarm } from "./alarm.mjs";
 
 const $ = id => document.getElementById(id);
-const app = $("app"), time = $("time"), status = $("status"), preview = $("preview"), hint = $("hint");
-const action = $("action"), hourglass = $("hourglass"), pause = $("pause"), reset = $("reset"), sound = $("sound"), testSound = $("test-sound");
-const upper = $("upper"), lower = $("lower"), meter = $("meter-fill");
+const app = $("app"), time = $("time"), status = $("status"), preview = $("preview");
+const hourglass = $("hourglass"), pause = $("pause"), reset = $("reset"), sound = $("sound"), testSound = $("test-sound");
+const settings = $("settings"), dialog = $("settings-dialog"), closeSettings = $("close-settings"), soundFeedback = $("sound-feedback");
+const upper = $("upper"), lower = $("lower");
 const storageKey = "magic-maze-timer-v1";
 let state = initial(), soundEnabled = true;
 let wakeLock, wakePending = false, soundFeedbackTimer, alarmBlocked = false;
 const audio = createAlarm($("alarm-audio"), feedback => {
   alarmBlocked = feedback === "blocked";
-  testSound.textContent = feedback === "playing" ? "Playing" : "Retry";
+  testSound.textContent = feedback === "playing" ? "Playing…" : "Retry";
+  soundFeedback.hidden = feedback !== "blocked";
+  soundFeedback.textContent = feedback === "blocked" ? "Playback blocked. Try again with your media volume turned up." : "";
   clearTimeout(soundFeedbackTimer);
-  soundFeedbackTimer = setTimeout(() => { testSound.textContent = "Test"; }, 1800);
+  soundFeedbackTimer = setTimeout(() => { testSound.textContent = "Test alarm"; }, 1800);
   update();
 });
 try {
@@ -62,23 +65,18 @@ function update(now = Date.now()) {
   app.dataset.urgent = String(left <= 30_000 && phase !== "ready");
   setText(time, formatSeconds(seconds));
   setAttr(time, "aria-label", Math.floor(seconds / 60) + " minutes " + (seconds % 60) + " seconds remaining");
-  setText(status, ({ready:"READY TO PLAY",running:left <= 30_000 ? "TIME IS RUNNING LOW" : "TIME REMAINING",paused:"PAUSED",flipped:"FLIPPED · PAUSED",expired:"TIME IS UP"})[phase]);
-  setText(preview, inGame() ? "After next flip: " + formatFlip(left)
-    : phase === "expired" ? "Start a new game when ready." : "Three-minute sand timer");
+  setText(status, ({ready:"Tap to start",running:"Tap to flip & pause",paused:"Paused · tap to resume",flipped:"Flipped · tap to resume",expired:"Time’s up · tap to reset"})[phase]);
+  preview.hidden = !inGame() && !(phase === "expired" && alarmBlocked && soundEnabled);
+  setText(preview, inGame() ? "Flip → " + formatFlip(left)
+    : alarmBlocked && soundEnabled ? "Alarm blocked · test in settings" : "");
   // Cross-sectional area of an ideal triangular chamber.
   upper.style.height = (Math.sqrt(fraction) * 100) + "%";
   lower.style.height = ((1 - Math.sqrt(fraction)) * 100) + "%";
-  meter.style.width = (fraction * 100) + "%";
-  const label = ({ready:"Start game",running:"↻ Flip & pause",flipped:"Resume",paused:"Resume",expired:"New game"})[phase];
-  setText(action, label);
-  setAttr(hourglass, "aria-label", "Hourglass: " + label.replace("↻ ", ""));
-  pause.disabled = phase !== "running";
+  const label = ({ready:"Start game",running:"Flip & pause",flipped:"Resume",paused:"Resume",expired:"New game"})[phase];
+  setAttr(hourglass, "aria-label", "Hourglass: " + label);
+  pause.disabled = !inGame();
+  setText(pause, phase === "running" ? "Pause" : "Resume");
   reset.disabled = phase === "ready" || phase === "expired";
-  setText(hint, alarmBlocked && soundEnabled ? "Alarm playback was blocked. Tap Test to retry."
-    : phase === "running" ? "Tap the hourglass to flip and pause."
-    : phase === "flipped" ? "Tap the hourglass again to resume."
-    : phase === "paused" ? "Tap the hourglass to resume."
-    : phase === "expired" ? "No more time remains." : "Tap the hourglass or Start game to begin.");
   setText(sound, soundEnabled ? "Sound on" : "Sound off");
   setAttr(sound, "aria-pressed", String(soundEnabled));
   setAttr(sound, "aria-label", sound.textContent);
@@ -99,14 +97,23 @@ function tapHourglass() {
   dispatch(({ready:"start",running:"flip",paused:"resume",flipped:"resume",expired:"reset"})[state.phase]);
 }
 hourglass.addEventListener("click", tapHourglass);
-action.addEventListener("click", tapHourglass);
-pause.addEventListener("click", () => dispatch("pause"));
+settings.addEventListener("click", () => dialog.showModal());
+closeSettings.addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", event => { if (event.target === dialog) {
+  const rect = dialog.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+}});
+pause.addEventListener("click", () => {
+  dispatch(state.phase === "running" ? "pause" : "resume");
+  dialog.close();
+});
 reset.addEventListener("click", () => {
-  if (window.confirm("End this game and reset the timer?")) dispatch("reset");
+  if (window.confirm("End this game and reset the timer?")) { dispatch("reset"); dialog.close(); }
 });
 sound.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
   alarmBlocked = false;
+  soundFeedback.hidden = true;
   if (soundEnabled) audio.prepare(); else audio.stop();
   save(); update();
 });
