@@ -1,25 +1,40 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DURATION, initial, advance, reduce, remaining, format, restore } from "../site/timer.mjs";
+import { DURATION, initial, advance, reduce, remaining, displaySeconds, format, formatFlip, restore } from "../site/timer.mjs";
 
 test("starts with three minutes, counts wall-clock elapsed time", () => {
   const started = reduce(initial(), "start", 1000);
   assert.equal(remaining(started, 2000), 179000);
   assert.equal(format(remaining(started, 2000)), "2:59");
 });
-test("flip swaps remaining and elapsed sand exactly", () => {
+test("flip swaps remaining and elapsed sand exactly and freezes", () => {
   let s = reduce(initial(), "start", 0);
   s = reduce(s, "flip", 140000);
+  assert.equal(s.phase, "flipped");
+  assert.equal(s.deadline, null);
   assert.equal(remaining(s, 140000), 140000);
-  s = reduce(s, "flip", 150000);
-  assert.equal(remaining(s, 150000), 50000);
+  assert.equal(remaining(s, 200000), 140000);
+  s = reduce(s, "resume", 200000);
+  assert.equal(s.phase, "running");
+  assert.equal(remaining(s, 210000), 130000);
+  s = reduce(s, "flip", 210000);
+  assert.equal(remaining(s, 210000), 50000);
   assert.equal(s.flips, 2);
 });
 test("early flip gives less time, without rounding", () => {
   let s = reduce(initial(), "start", 0);
   s = reduce(s, "flip", 12345);
   assert.equal(remaining(s, 12345), 12345);
-  assert.equal(format(remaining(s, 12345)), "0:13");
+  assert.equal(format(remaining(s, 12345)), "0:12");
+});
+test("displayed times add to 3:00 at every millisecond, and preview matches flip", () => {
+  for (let left = 0; left <= DURATION; left++) {
+    assert.equal(displaySeconds(left) + displaySeconds(DURATION-left), 180);
+    assert.equal(formatFlip(left), format(DURATION-left));
+    if (left > 0) assert.ok(displaySeconds(left) > 0);
+  }
+  assert.equal(format(40000), "0:40");
+  assert.equal(formatFlip(40000), "2:20");
 });
 test("pause and resume freeze time", () => {
   let s = reduce(initial(), "start", 0);
@@ -46,4 +61,11 @@ test("a saved running timer preserves its deadline across reloads", () => {
   assert.equal(remaining(s, 11234), 170000);
   assert.equal(advance(s, 181234).phase, "expired");
   assert.deepEqual(restore({phase:"running", deadline: null}), initial());
+});
+test("a flipped timer stays frozen through a reload", () => {
+  const s = reduce(reduce(initial(), "start", 10), "flip", 12345);
+  const restored = restore(JSON.parse(JSON.stringify(s)));
+  assert.equal(restored.phase, "flipped");
+  assert.equal(remaining(restored, 1e6), 12335);
+  assert.equal(reduce(restored, "resume", 1e6).deadline, 1012335);
 });

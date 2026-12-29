@@ -5,14 +5,18 @@ physical Magic Maze board game. No dependencies, network services, or analytics.
 
 **Play:** https://n9199.github.io/magic-maze-timer/
 
-Start the game and tap **Flip timer** whenever an in-game action permits flipping
-the hourglass. Like real sand, time after flipping is the full duration minus
-the time remaining; flipping early can reduce your remaining time. Once the
-timer reaches zero, the game ends. Pause/resume is provided for setup or
+Start by tapping the hourglass or **Start game**. Tap the hourglass to flip
+and pause it, and tap again to resume. The large button does the same thing.
+Like real sand, time after flipping is the full duration minus the time remaining;
+flipping early can reduce your remaining time. The displayed times always sum
+to three minutes, while the timer internally keeps millisecond precision.
+Once the timer reaches zero, the game ends. Manual pause is available for
 interruptions; reset requires confirmation during play.
 
-The app requests a screen wake lock while running where available. Android and
-iOS support varies; keep the page visible for the alarm to work reliably.
+The app requests a screen wake lock during the game where available. Use
+**Test** to check the alarm; on compatible iPhones the app requests media
+playback so that the alarm is audible even with the silent switch on. Android
+and iOS support varies; keep the page visible and media volume turned up.
 Timer state and alarm preference are stored locally. Offline use is available
 after the first successful visit; add it to your home screen from your browser.
 

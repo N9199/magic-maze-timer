@@ -20,24 +20,38 @@ export function reduce(state, action, now) {
       if (state.phase !== "running") return state;
       const next = DURATION - left;
       if (next === 0) return { ...state, phase: "expired", remaining: 0, deadline: null, flips: state.flips + 1 };
-      return { ...state, remaining: next, deadline: now + next, flips: state.flips + 1 };
+      return { ...state, phase: "flipped", remaining: next, deadline: null, flips: state.flips + 1 };
     }
     case "pause":
       return state.phase === "running" ? { ...state, phase: "paused", remaining: left, deadline: null } : state;
     case "resume":
-      return state.phase === "paused" ? { ...state, phase: "running", deadline: now + left } : state;
+      return (state.phase === "paused" || state.phase === "flipped") ? { ...state, phase: "running", deadline: now + left } : state;
     case "reset":
       return initial();
     default:
       return state;
   }
 }
-export function format(ms) {
-  const seconds = Math.ceil(clamp(ms) / 1000);
+// Complementary rounding: both halves always add to 180 seconds, and
+// neither nonempty chamber displays zero. Ties round away from the midpoint.
+export function displaySeconds(ms) {
+  ms = clamp(ms);
+  if (ms === 0 || ms === DURATION) return ms / 1000;
+  const rounded = ms % 1000 === 500 && ms < DURATION / 2
+    ? Math.floor(ms / 1000) : Math.round(ms / 1000);
+  return Math.max(1, Math.min(DURATION / 1000 - 1, rounded));
+}
+export function formatSeconds(seconds) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
+export function format(ms) {
+  return formatSeconds(displaySeconds(ms));
+}
+export function formatFlip(ms) {
+  return formatSeconds(DURATION / 1000 - displaySeconds(ms));
+}
 export function restore(value) {
-  if (!value || !["ready", "running", "paused", "expired"].includes(value.phase) ||
+  if (!value || !["ready", "running", "paused", "flipped", "expired"].includes(value.phase) ||
       !Number.isFinite(value.remaining) || value.remaining < 0 || value.remaining > DURATION ||
       !Number.isInteger(value.flips) || value.flips < 0 ||
       (value.phase === "running" ? !Number.isFinite(value.deadline) : value.deadline !== null))

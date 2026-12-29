@@ -20,19 +20,24 @@
         <span class="brand-dot" aria-hidden="true"></span>
         <h1>Magic Maze <span>Timer</span></h1>
       </div>
-      <button class="sound icon-button" id="sound" type="button" aria-pressed="true" aria-label="Sound on" title="Toggle end alarm">Sound on</button>
+      <div class="sound-controls">
+        <button class="sound icon-button" id="sound" type="button" aria-pressed="true" aria-label="Sound on" title="Toggle end alarm">Sound on</button>
+        <button class="icon-button" id="test-sound" type="button" aria-label="Test alarm">Test</button>
+      </div>
     </header>
     <section class="display" aria-label="Sand timer">
-      <div class="glass-frame" aria-hidden="true">
-        <div class="cap"></div>
-        <div class="glass">
-          <div class="chamber upper"><div class="sand" id="upper"></div></div>
-          <div class="neck"></div>
-          <div class="chamber lower"><div class="sand" id="lower"></div></div>
-          <div class="falling"></div>
-        </div>
-        <div class="cap"></div>
-      </div>
+      <button class="glass-touch" id="hourglass" type="button" aria-label="Start game">
+      <span class="glass-frame" aria-hidden="true">
+        <span class="cap"></span>
+        <span class="glass">
+          <span class="chamber upper"><span class="sand" id="upper"></span></span>
+          <span class="neck"></span>
+          <span class="chamber lower"><span class="sand" id="lower"></span></span>
+          <span class="falling"></span>
+        </span>
+        <span class="cap"></span>
+      </span>
+      </button>
       <div class="readout">
         <p id="status" class="status" role="status">READY TO PLAY</p>
         <div class="digits" id="time" role="timer" aria-label="3 minutes remaining">3:00</div>
@@ -46,9 +51,10 @@
         <button id="pause" class="secondary" type="button" disabled>Pause</button>
         <button id="reset" class="secondary" type="button" disabled>New game</button>
       </div>
-      <p class="hint" id="hint">Flip the timer when you reach an unused timer space.</p>
+      <p class="hint" id="hint">Tap the hourglass or Start game to begin.</p>
     </section>
   </main>
+  <audio id="alarm-audio" preload="auto" src="./alarm.mp3" playsinline></audio>
   <script type="module" src="./app.mjs"></script>
 </body>
 </html>
