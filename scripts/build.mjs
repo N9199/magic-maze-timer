@@ -45,6 +45,8 @@ for (const [name,path] of Object.entries(assetPaths)) app=app.replaceAll("./"+na
 if (/drainEasing|nextDisplayDelay|formatFlip|supportsCSSClock/.test(app))
   throw Error("Benchmark-only renderer leaked into the production bundle");
 write("index.html", app);
+// Search Console verification is served verbatim, outside the offline cache.
+write("google3ba37ec31d50dd66.html", read("google3ba37ec31d50dd66.html"));
 write("benchmark.html", inline(str("benchmark.html"), ["timer.mjs","timer-display.mjs","visual-css.mjs","visual.mjs","benchmark.mjs"], "benchmark.mjs"));
 write(worker.slice(2), str("sw.js").replace('"__BUILD__"',JSON.stringify(version)).replace("/*__ASSETS__*/[]",JSON.stringify(assets)));
 const files = ["index.html",worker.slice(2),"manifest.webmanifest",...Object.values(assetPaths).map(x=>x.slice(2))];
