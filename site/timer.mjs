@@ -58,3 +58,13 @@ export function restore(value) {
     return initial();
   return value;
 }
+
+// Next integer-millisecond point at which the rounded display changes.
+// The deadline is measured independently of the animation or callback rate.
+export function nextDisplayDelay(left) {
+  const shown = displaySeconds(left);
+  if (shown <= 1) return left;
+  if (shown === 180) return 1;
+  const boundary = (shown - .5) * 1000;
+  return Math.max(1, left - boundary + (boundary >= DURATION / 2 ? 1 : 0));
+}

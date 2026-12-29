@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DURATION, initial, advance, reduce, remaining, displaySeconds, format, formatFlip, restore } from "../site/timer.mjs";
+import { DURATION, initial, advance, reduce, remaining, displaySeconds, format, formatFlip, restore, nextDisplayDelay } from "../site/timer.mjs";
 
 test("starts with three minutes, counts wall-clock elapsed time", () => {
   const started = reduce(initial(), "start", 1000);
@@ -68,4 +68,13 @@ test("a flipped timer stays frozen through a reload", () => {
   assert.equal(restored.phase, "flipped");
   assert.equal(remaining(restored, 1e6), 12335);
   assert.equal(reduce(restored, "resume", 1e6).deadline, 1012335);
+});
+
+test("display scheduler hits the exact next boundary at all 180,000 milliseconds", () => {
+  for (let left = 1; left <= DURATION; left++) {
+    const delay = nextDisplayDelay(left), shown = displaySeconds(left);
+    assert.ok(delay > 0 && delay <= left);
+    assert.equal(displaySeconds(left - delay + 1), shown);
+    assert.notEqual(displaySeconds(left - delay), shown);
+  }
 });

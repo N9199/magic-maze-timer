@@ -25,10 +25,46 @@ after the first successful visit; add it to your home screen from your browser.
 
 ```sh
 node --test
-python3 -m http.server 8000 --directory site
+node scripts/build.mjs
+python3 -m http.server 8000 --directory dist
 ```
 
 Open http://localhost:8000/. The Pages workflow runs tests and publishes the
-contents of `site/` on pushes to `main`.
+built contents of `dist/` on pushes to `main`.
 
 This is an independent companion, not an official app.
+
+## Renderer and benchmark
+
+The default CSS clock animates a registered custom property and derives
+sand height and both complementary numbers from CSS math and counters. It
+requires no periodic JavaScript digit updates; JavaScript is still needed for
+precise flips, alarms, persistence, wake lock and state reconciliation.
+The hybrid fallback uses two browser-native transform animations for the sand,
+with digit updates scheduled only at the relevant second boundary (about 1 Hz).
+
+Compare the same app with `?renderer=css` and `?renderer=hybrid`. Unsupported CSS
+math automatically falls back to hybrid. The production benchmark is at
+https://n9199.github.io/magic-maze-timer/benchmark.html; it does not change the
+saved game. Run the CSS correctness check and then the rendering benchmark.
+
+Initial browser run (two repetitions of each combination, Chrome in a remote
+browser; December 28, 2026):
+
+| Metric | CSS | Hybrid |
+|---|---:|---:|
+| Digit callbacks in 2.35-second single-timer trial (mean) | 0 | 2.5 |
+| 16-timer forced style-readback, mean | 2.25 ms | 1.025 ms |
+| 16-timer forced style-readback, p95 (mean of trial p95s) | 3.25 ms | 1.60 ms |
+
+The remote browser had severe frame throttling (~600 ms frame intervals in the
+stress tests); frame-rate data was not useful for deciding between approaches.
+The forced-readback probe is a stress test, not a measurement of device CPU,
+energy consumption or smoothness. CSS was selected as the default at the owner’s request to eliminate periodic
+JavaScript, despite the small additional measured style-readback cost. Hybrid
+is the fallback where CSS math is not supported. Test on an actual phone
+for device-specific results.
+
+The build inlines both CSS files and the JS modules, content-hashes media and
+the service worker, and precaches only the app and its media, not the benchmark.
+The Pages workflow builds `dist/` from the readable `site/` source.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-renderer="css">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,7 +10,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./visual.css">
   <title>Magic Maze Timer</title>
 </head>
 <body>
@@ -53,12 +54,13 @@
       <button class="setting-button" id="test-sound" type="button" aria-label="Test alarm">Test alarm</button>
     </div>
     <p id="sound-feedback" class="sound-feedback" role="status" hidden></p>
+    <p class="sound-feedback" id="wake-status">Screen lock: active during play when supported</p>
     <div class="dialog-row">
       <button class="setting-button" id="pause" type="button" disabled>Pause</button>
       <button class="setting-button" id="reset" type="button" disabled>New game</button>
     </div>
   </dialog>
-  <audio id="alarm-audio" preload="auto" src="./alarm.mp3?v=5" playsinline></audio>
-  <script type="module" src="./app.mjs?v=5"></script>
+  <audio id="alarm-audio" preload="auto" src="./alarm.mp3" playsinline></audio>
+  <script type="module" src="./app.mjs"></script>
 </body>
 </html>
