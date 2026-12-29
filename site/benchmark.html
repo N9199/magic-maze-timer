@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic Maze timer performance benchmark</title>
+<link rel="stylesheet" href="./style.css?v=5">
+<link rel="stylesheet" href="./visual.css">
+<style>
+body{padding:16px;color:#e9edf0;font:15px system-ui;background:#151c24}
+h1{font-size:23px;color:#e9edf0}button{padding:12px 18px;background:#f4c977;color:#18212a;border:0;border-radius:8px;font-weight:700}
+#out{white-space:pre-wrap;font:13px monospace;line-height:1.55}#arena{display:grid;gap:4px;grid-template-columns:repeat(var(--cols,1),1fr);align-items:stretch;max-width:730px;height:420px}
+.timer-bench{--sand:#f4c977;min-height:0;min-width:0;display:grid;grid-template-rows:1fr auto;gap:4px;align-items:stretch;text-align:center;padding:2px;contain:layout paint}
+.timer-bench .glass-frame{height:100%;max-height:290px;width:min(68%,160px);margin:auto}
+.timer-bench .glass{width:89%}.timer-bench .digits{font-size:clamp(13px,calc(54px / var(--cols,1)),54px);line-height:1.1;letter-spacing:0}
+.timer-bench .preview{font-size:clamp(9px,calc(21px / var(--cols,1)),21px);margin:0}.timer-bench .cap{height:3px}
+#arena[data-count="1"]{max-width:375px;height:430px;grid-template-columns:1fr}
+#arena[data-count="1"] .timer-bench .glass-frame{width:75%;max-width:225px}
+#sample{font:14px monospace;white-space:pre-wrap}
+</style>
+<h1>Timer rendering benchmark</h1>
+<p>Two native animation strategies, repeated with one timer and 16 timers. No timer is altered by the benchmark.</p>
+<button id="run">Run benchmark</button> <button id="check">Check CSS clock</button>
+<p id="sample"></p>
+<p id="state">Ready</p>
+<div id="arena" data-count="1"></div>
+<pre id="out"></pre>
+<script type="module" src="./benchmark.mjs"></script>
+</html>

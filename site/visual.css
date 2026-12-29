@@ -1,0 +1,24 @@
+@property --maze-ms {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 180000;
+}
+.sand { height: 100%; transform-origin: bottom; }
+.lower .sand { height: 100%; transform: scaleY(0); }
+[data-visual="css"] {
+  --fraction: clamp(0, calc(var(--maze-ms) / 180000), 1);
+  --shown: clamp(1, round(nearest, calc(var(--maze-ms) / 1000 - clamp(0, calc((90000 - var(--maze-ms)) * .000001), .000001)), 1), 179);
+}
+[data-visual="css"][data-phase="ready"] { --shown: 180; }
+[data-visual="css"][data-phase="expired"] { --shown: 0; }
+[data-visual="css"] .upper .sand { transform: scaleY(sqrt(var(--fraction))); }
+[data-visual="css"] .lower .sand { transform: scaleY(calc(1 - sqrt(var(--fraction)))); }
+[data-visual="css"] .digits::before {
+  counter-reset: m round(down, calc(var(--shown) / 60), 1) s mod(var(--shown), 60);
+  content: counter(m) ":" counter(s, decimal-leading-zero);
+}
+[data-visual="css"][data-active="true"] .preview::after {
+  --flip: calc(180 - var(--shown));
+  counter-reset: m round(down, calc(var(--flip) / 60), 1) s mod(var(--flip), 60);
+  content: counter(m) ":" counter(s, decimal-leading-zero);
+}
