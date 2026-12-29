@@ -1,5 +1,5 @@
-import { DURATION, initial, remaining, advance, reduce, displaySeconds, formatSeconds, formatFlip, restore } from "./timer.mjs";
-import { createAlarm } from "./alarm.mjs";
+import { DURATION, initial, remaining, advance, reduce, displaySeconds, formatSeconds, formatFlip, restore } from "./timer.mjs?v=4";
+import { createAlarm } from "./alarm.mjs?v=4";
 
 const $ = id => document.getElementById(id);
 const app = $("app"), time = $("time"), status = $("status"), preview = $("preview");
@@ -124,4 +124,4 @@ window.addEventListener("pagehide", save);
 update();
 void keepAwake();
 setInterval(update, 50);
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});

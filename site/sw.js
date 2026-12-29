@@ -1,8 +1,8 @@
-const CACHE = "magic-maze-timer-v3";
-const files = ["./", "./index.html", "./style.css", "./app.mjs", "./timer.mjs", "./alarm.mjs", "./alarm.mp3",
+const CACHE = "magic-maze-timer-v4";
+const files = ["./", "./index.html", "./style.css?v=4", "./app.mjs?v=4", "./timer.mjs?v=4", "./alarm.mjs?v=4", "./alarm.mp3?v=4",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(files.map(path => new Request(new URL(path, self.registration.scope), {cache: "reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key =>
@@ -15,7 +15,7 @@ self.addEventListener("fetch", event => {
   // Safari may request a byte range when playing audio, even a very small
   // file. Serve it from the full offline copy rather than caching partial data.
   const range = event.request.headers.get("Range");
-  if (range && event.request.url.endsWith("/alarm.mp3")) {
+  if (range && new URL(event.request.url).pathname.endsWith("/alarm.mp3")) {
     event.respondWith(caches.match(event.request.url).then(async cached => {
       if (!cached) return fetch(event.request);
       const bytes = await cached.arrayBuffer();
@@ -37,7 +37,7 @@ self.addEventListener("fetch", event => {
     return;
   }
   // Keep the app usable without a connection, while updating when online.
-  event.respondWith(fetch(event.request).then(response => {
+  event.respondWith(fetch(event.request, {cache: "no-cache"}).then(response => {
     if (response.ok && response.status !== 206) {
       const copy = response.clone();
       event.waitUntil(caches.open(CACHE).then(cache => cache.put(event.request, copy)));
